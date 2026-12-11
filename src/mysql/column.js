@@ -26,6 +26,16 @@ async function columnType(database, table, column) {
 
     return match[1].toLowerCase();
 }
+ 
+// is NOT NULL column
+async function COlumnIsNOT_NULL(database, table, column) {
+    const [columns] = await database.query(`DESCRIBE ${table}`);
+
+    const targetCol = columns.find(col => col.Field === column);
+    const isNotNull = targetCol && targetCol.Null === 'NO';
+
+    return isNotNull; // true if NOT NULL, false if can NULL
+}
 
 // console all column
 async function showColumn(database, table) {
@@ -46,7 +56,23 @@ async function insertColumn(database, table) {
         column_dict[column_list[i]] = {};
 
         column_dict[column_list[i]]["type"] = await columnType(database, table, column_list[i]);
-        column_dict[column_list[i]]["value"] = prompt(` > ${column_list[i]} (${column_dict[column_list[i]]["type"]}) : `);
+
+        const isnotnull = await COlumnIsNOT_NULL(database, table, column_list[i]);
+
+        if(isnotnull === true) {
+            while(true) {
+                column_dict[column_list[i]]["value"] = prompt(` > ${column_list[i]} (${column_dict[column_list[i]]["type"]}) (Not Null) : `);
+
+                if(String(column_dict[column_list[i]]["value"]).length === 0) {
+                    console.log("  > Column is NOT NULL");
+                    column_dict[column_list[i]]["value"] = null;
+                    continue;
+                }
+                break;
+            }
+        } else {
+            column_dict[column_list[i]]["value"] = prompt(` > ${column_list[i]} (${column_dict[column_list[i]]["type"]}) : `);
+        }
     }
 
     // prepare insert query

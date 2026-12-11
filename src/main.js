@@ -9,8 +9,10 @@ const { showColumn, insertColumn } = require("./mysql/column");
 
 const { showHelp } = require("./utils");
 
+const version = "0.1.3";
+
 async function main() {
-    console.log("Interactive SQL 0.1.1\n");
+    console.log(`Interactive SQL ${version}\n`);
     await new Promise(resolve => setTimeout(resolve, 2000));
 
     let response_connect = false;
